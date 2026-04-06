@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>OBTS | Excellence en Transports, Déménagement & Assainissement</title>
+    
+    <meta name="description" content="OBTS : Leader du transport de biens, déménagement, assainissement et logistique. Services professionnels de manutention et livraison express.">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        window.tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F172A',
+                        secondary: '#F59E0B', // Jaune OBTS
+                        accent: '#10B981',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        .font-obts { font-family: "Baskerville Old Face", "Baskerville", serif; }
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        html, body { overflow-x: hidden; width: 100%; position: relative; }
+        section { scroll-margin-top: 5rem; }
+        @media (min-width: 1024px) { section { scroll-margin-top: 6.5rem; } }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+        }
+        .reveal.active { opacity: 1; transform: translateY(0) scale(1); }
+
+        .dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-menu { display: none; }
+
+        .slider-container {
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            gap: 1.5rem;
+            padding-bottom: 2rem;
+        }
+        
+        .slider-card {
+            flex: 0 0 auto !important; 
+            width: clamp(240px, 85vw, 300px);
+        }
+
+        .modal-base {
+            transition: all 0.3s ease-out;
+            pointer-events: none;
+            opacity: 0;
+        }
+        .modal-base.active {
+            pointer-events: auto;
+            opacity: 1;
+        }
+        .modal-content-base {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: scale(0.9);
+        }
+        .modal-base.active .modal-content-base {
+            transform: scale(1);
+        }
+
+        .custom-modal-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-modal-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        .custom-modal-scrollbar::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 10px; }
+        .custom-modal-scrollbar { scrollbar-width: thin; scrollbar-color: #F59E0B #f1f5f9; }
+
+        .gallery-item { cursor: pointer; }
+        .gallery-item img { transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1); }
+        .gallery-item:hover img { transform: scale(1.05); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        #custom-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900 font-sans overflow-x-hidden text-left">
+
+    <!-- Toast Notifications -->
+    <div id="custom-toast" class="fixed top-10 left-1/2 -translate-x-1/2 z-[1000] px-8 py-4 rounded-none shadow-2xl opacity-0 pointer-events-none transition-all duration-500 text-white font-bold text-sm text-center flex items-center gap-3 transform -translate-y-4">
+        <i id="toast-icon" class="fas fa-info-circle"></i>
+        <span id="toast-message">Message</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-[60] bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100">
+        <div class="w-full mx-auto px-[4vw]">
+            <div class="flex justify-between items-center min-h-[70px] md:min-h-[90px] lg:min-h-[100px] py-2">
+                <div class="flex-shrink-0 flex items-center w-[110px] md:w-[160px] lg:w-[200px] xl:w-[240px]">
+                    <img src="image/logo.png" alt="OBTS Logo" class="w-full h-auto object-contain block">
+                </div>
+                <div class="hidden lg:flex flex-grow justify-center items-center px-4">
+                    <div class="flex items-center space-x-[2vw] lg:space-x-[3vw]">
+                        <a href="#accueil" class="hover:text-secondary font-bold transition text-sm lg:text-base xl:text-lg whitespace-nowrap">Accueil</a>
+                        <button onclick="openServiceModal('about')" class="hover:text-secondary font-bold transition text-sm lg:text-base xl:text-lg whitespace-nowrap">À propos de nous</button>
+                        <div class="relative dropdown">
+                            <button class="hover:text-secondary font-bold transition text-sm lg:text-base xl:text-lg flex items-center focus:outline-none whitespace-nowrap">
+                                Nos services <i class="fas fa-chevron-down ml-2 text-[10px]"></i>
+                            </button>
+                            <div class="dropdown-menu absolute top-full left-1/2 -translate-x-1/2 w-72 bg-white shadow-2xl py-4 border border-gray-100 animate-fade-in text-left">
+                                <a href="#services" onclick="openServiceModal('transport')" class="block px-6 py-3 text-sm hover:bg-gray-50 hover:text-secondary font-medium border-b border-gray-50">Transports</a>
+                                <a href="#services" onclick="openServiceModal('demenagement')" class="block px-6 py-3 text-sm hover:bg-gray-50 hover:text-secondary font-medium border-b border-gray-50">Déménagement & Aménagement</a>
+                                <a href="#services" onclick="openServiceModal('assainissement')" class="block px-6 py-3 text-sm hover:bg-gray-50 hover:text-secondary font-medium border-b border-gray-50">Assainissement</a>
+                                <a href="#services" onclick="openServiceModal('livraison')" class="block px-6 py-3 text-sm hover:bg-gray-50 hover:text-secondary font-medium border-b border-gray-50">Livraison Express</a>
+                                <a href="#services" onclick="openServiceModal('construction')" class="block px-6 py-3 text-sm hover:bg-gray-50 hover:text-secondary font-medium border-b border-gray-50">Travaux et Bâtiments</a>
+                                <a href="#services" onclick="openServiceModal('archivage')" class="block px-6 py-3 text-sm hover:bg-gray-50 hover:text-secondary font-medium">Archivage</a>
+                            </div>
+                        </div>
+                        <a href="#galerie" class="hover:text-secondary font-bold transition text-sm lg:text-base xl:text-lg whitespace-nowrap">Galerie</a>
+                        <a href="#contact" class="hidden xl:flex px-8 bg-secondary text-white py-3 rounded-none font-black hover:bg-primary transition shadow-lg whitespace-nowrap text-sm">Nous écrire</a>
+                    </div>
+                </div>
+                <div class="flex-shrink-0 flex items-center justify-end w-[110px] md:w-[160px] lg:w-[200px] xl:w-[240px] space-x-4">
+                    <div class="hidden lg:block w-full"><img src="image/logo.png" alt="OBTS Logo" class="w-full h-auto object-contain block"></div>
+                    <div class="lg:hidden">
+                        <button id="mobile-menu-button" class="text-primary p-2 focus:outline-none"><i class="fas fa-bars text-3xl"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t p-6 space-y-4 shadow-xl text-left">
+            <a href="#accueil" class="mobile-nav-link block text-lg font-medium">Accueil</a>
+            <button onclick="openServiceModal('about')" class="mobile-nav-link block text-lg font-medium text-left w-full">À propos de nous</button>
+            <div class="py-2 space-y-2 border-l-2 border-secondary/20 pl-4">
+                <button onclick="openServiceModal('transport')" class="mobile-nav-link block text-base font-medium py-1 text-left w-full">Transports</button>
+                <button onclick="openServiceModal('demenagement')" class="mobile-nav-link block text-base font-medium py-1 text-left w-full">Déménagement & Aménagement</button>
+                <button onclick="openServiceModal('assainissement')" class="mobile-nav-link block text-base font-medium py-1 text-left w-full">Assainissement</button>
+                <button onclick="openServiceModal('livraison')" class="mobile-nav-link block text-base font-medium py-1 text-left w-full">Livraison Express</button>
+                <button onclick="openServiceModal('construction')" class="mobile-nav-link block text-base font-medium py-1 text-left w-full">Travaux et Bâtiments</button>
+                <button onclick="openServiceModal('archivage')" class="mobile-nav-link block text-base font-medium py-1 text-left w-full">Archivage</button>
+            </div>
+            <a href="#galerie" class="mobile-nav-link block text-lg font-medium">Galerie</a>
+            <a href="#contact" class="mobile-nav-link block text-lg font-bold text-secondary">Nous écrire</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="accueil" class="relative min-h-screen flex items-center justify-center overflow-hidden bg-primary pt-24 md:pt-32 text-center">
+        <div class="absolute inset-0 z-0">
+            <img src="image/acceuil.gif" alt="Accueil Animation" class="w-full h-full object-cover opacity-30">
+            <div class="absolute inset-0 bg-gradient-to-b from-primary/60 via-transparent to-primary/80"></div>
+        </div>
+        <div class="max-w-6xl mx-auto px-4 relative z-10 space-y-10 animate-fade-in">
+            <h1 class="text-4xl md:text-7xl text-white leading-tight">
+                <span class="font-obts"><span class="font-bold">OBT</span>S</span> un jour, <br> <span class="font-obts"><span class="font-bold">OBT</span>S</span> pour toujours
+            </h1>
+            <p class="text-lg md:text-2xl text-gray-200 max-w-3xl mx-auto leading-relaxed">
+                Transports, déménagement, aménagement et assainissement sans stress . <span class="font-obts">OBTS</span> simplifie votre quotidien à Pointe-Noire et au-delà.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4 pt-4">
+                <a href="#services" class="bg-secondary text-white px-8 py-4 rounded-none font-bold hover:scale-105 transition shadow-2xl">Nos Services</a>
+                <a href="#contact" class="bg-white/10 backdrop-blur-md text-white border border-white/20 px-8 py-4 rounded-none font-bold hover:bg-white/20 transition">Nous écrire</a>
+            </div>
+            <div class="flex justify-center items-center gap-8 pt-6">
+                <a href="https://www.facebook.com/OBTScongo" target="_blank" class="text-[#1877F2] hover:scale-125 transition-all text-2xl md:text-4xl"><i class="fab fa-facebook"></i></a>
+                <a href="https://www.tiktok.com/@user3486106355831" target="_blank" class="text-white hover:scale-125 transition-all text-2xl md:text-4xl"><i class="fab fa-tiktok"></i></a>
+                <a href="https://wa.me/242066707014" target="_blank" class="text-[#25D366] hover:scale-125 transition-all text-2xl md:text-4xl"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-16 md:py-24 bg-white reveal">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="mb-10 md:mb-16">
+                <h2 class="text-3xl md:text-5xl font-bold text-primary italic uppercase">Nos services</h2>
+                <div class="w-20 h-1.5 bg-secondary rounded-none mt-4"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- SERVICE TRANSPORTS MIS À JOUR -->
+                <div onclick="openServiceModal('transport')" class="flex flex-col p-8 bg-gray-50 hover:bg-white hover:shadow-2xl transition-all duration-500 cursor-pointer group h-auto">
+                    <img src="image/transport.jpeg" alt="Transport" class="w-full h-48 object-cover mb-6 shadow-sm">
+                    <i class="fas fa-truck text-3xl text-secondary mb-4"></i>
+                    <h4 class="text-xl font-bold mb-4 uppercase">Transports</h4>
+                    <div class="text-gray-500 text-sm italic mb-6">
+                        <p class="mb-2">OBTS propose un service de transport fiable, rapide et adapté aux réalités du terrain. Nous assurons l’acheminement sécurisé de vos marchandises, colis ou équipements :</p>
+                        <ul class="list-disc pl-5 space-y-1 text-primary not-italic font-semibold">
+                            <li>Transport spécialisé (convoi exceptionnel)</li>
+                            <li>Transport des produits pétroliers</li>
+                            <li>Levage</li>
+                        </ul>
+                    </div>
+                    <div class="mt-auto flex items-center text-secondary font-bold text-xs uppercase tracking-widest">En savoir plus <i class="fas fa-plus ml-2"></i></div>
+                </div>
+                
+                <div onclick="openServiceModal('demenagement')" class="flex flex-col p-8 bg-gray-50 hover:bg-white hover:shadow-2xl transition-all duration-500 cursor-pointer group h-auto">
+                    <img src="image/amenagement2.jpeg" alt="Déménagement" class="w-full h-48 object-cover mb-6 shadow-sm">
+                    <i class="fas fa-box-open text-3xl text-secondary mb-4"></i>
+                    <h4 class="text-xl font-bold mb-4 uppercase">Déménagement</h4>
+                    <p class="text-gray-500 text-sm italic mb-6 line-clamp-3">Organisation complète, emballage et transport sécurisé de vos biens. Pour entreprises et particuliers.</p>
+                    <div class="mt-auto flex items-center text-secondary font-bold text-xs uppercase tracking-widest">En savoir plus <i class="fas fa-plus ml-2"></i></div>
+                </div>
+                <div onclick="openServiceModal('assainissement')" class="flex flex-col p-8 bg-gray-50 hover:bg-white hover:shadow-2xl transition-all duration-500 cursor-pointer group h-auto">
+                    <img src="image/image34.jpeg" alt="Assainissement" class="w-full h-48 object-cover mb-6 shadow-sm">
+                    <i class="fas fa-hand-sparkles text-3xl text-secondary mb-4"></i>
+                    <h4 class="text-xl font-bold mb-4 uppercase">Assainissement</h4>
+                    <p class="text-gray-500 text-sm italic mb-6 line-clamp-3">Nettoyage, évacuation des déchets, débouchage et vidange de fosses septiques pour des espaces sains.</p>
+                    <div class="mt-auto flex items-center text-secondary font-bold text-xs uppercase tracking-widest">En savoir plus <i class="fas fa-plus ml-2"></i></div>
+                </div>
+                <div onclick="openServiceModal('livraison')" class="flex flex-col p-8 bg-gray-50 hover:bg-white hover:shadow-2xl transition-all duration-500 cursor-pointer group h-auto">
+                    <img src="image/livreur.png" alt="Livraison" class="w-full h-48 object-cover mb-6 shadow-sm">
+                    <i class="fas fa-bolt text-3xl text-secondary mb-4"></i>
+                    <h4 class="text-xl font-bold mb-4 uppercase">Livraison Express</h4>
+                    <p class="text-gray-500 text-sm italic mb-6 line-clamp-3">Courses, achat de gaz et livraison urgente de documents ou colis à domicile et en entreprise.</p>
+                    <div class="mt-auto flex items-center text-secondary font-bold text-xs uppercase tracking-widest">En savoir plus <i class="fas fa-plus ml-2"></i></div>
+                </div>
+                <div onclick="openServiceModal('construction')" class="flex flex-col p-8 bg-gray-50 hover:bg-white hover:shadow-2xl transition-all duration-500 cursor-pointer group h-auto">
+                    <img src="image/Travail sur site en construction.png" alt="Construction" class="w-full h-48 object-cover mb-6 shadow-sm">
+                    <i class="fas fa-trowel-bricks text-3xl text-secondary mb-4"></i>
+                    <h4 class="text-xl font-bold mb-4 uppercase">Travaux & Bâtiment</h4>
+                    <p class="text-gray-500 text-sm italic mb-6 line-clamp-3">Expertise en construction, rénovation, électricité et plomberie avec conformité aux normes en vigueur.</p>
+                    <div class="mt-auto flex items-center text-secondary font-bold text-xs uppercase tracking-widest">En savoir plus <i class="fas fa-plus ml-2"></i></div>
+                </div>
+                <div onclick="openServiceModal('archivage')" class="flex flex-col p-8 bg-gray-50 hover:bg-white hover:shadow-2xl transition-all duration-500 cursor-pointer group h-auto">
+                    <img src="image/archivage.jpeg" alt="Archivage" class="w-full h-48 object-cover mb-6 shadow-sm">
+                    <i class="fas fa-archive text-3xl text-secondary mb-4"></i>
+                    <h4 class="text-xl font-bold mb-4 uppercase">Archivage</h4>
+                    <p class="text-gray-500 text-sm italic mb-6 line-clamp-3">Gestion sécurisée de vos documents physiques et numériques avec système de classement professionnel.</p>
+                    <div class="mt-auto flex items-center text-secondary font-bold text-xs uppercase tracking-widest">En savoir plus <i class="fas fa-plus ml-2"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galerie Portfolio (37 Images) -->
+    <section id="galerie" class="py-16 md:py-24 bg-gray-50 border-y border-gray-100 reveal">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-end mb-10 md:mb-16">
+                <div>
+                    <h2 class="text-secondary font-bold uppercase tracking-widest text-xs md:text-sm mb-2">Portfolio</h2>
+                    <h3 class="text-3xl md:text-5xl font-bold text-primary italic uppercase">Nos Réalisations</h3>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="scrollSlider('gallery-slider', 'left')" class="w-12 h-12 border border-gray-200 flex items-center justify-center hover:bg-secondary hover:text-white transition bg-white shadow-sm"><i class="fas fa-chevron-left"></i></button>
+                    <button onclick="scrollSlider('gallery-slider', 'right')" class="w-12 h-12 border border-gray-200 flex items-center justify-center hover:bg-secondary hover:text-white transition bg-white shadow-sm"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div id="gallery-slider" class="slider-container no-scrollbar">
+                <script>
+                    const gallerySlider = document.getElementById('gallery-slider');
+                    for (let i = 1; i <= 37; i++) {
+                        const card = document.createElement('div');
+                        card.className = "slider-card h-[350px] md:h-[450px] overflow-hidden shadow-xl gallery-item";
+                        card.onclick = () => openGallery(i - 1);
+                        card.innerHTML = `<img src="image/image${i}.jpeg" class="w-full h-full object-cover" loading="lazy" onerror="this.src='https://via.placeholder.com/400x600?text=OBTS+Image+${i}'">`;
+                        gallerySlider.appendChild(card);
+                    }
+                </script>
+            </div>
+        </div>
+    </section>
+
+    <!-- Avis Clients -->
+    <section id="testimonials" class="py-16 md:py-24 bg-white reveal">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-end mb-10 md:mb-16">
+                <div>
+                    <h2 class="text-secondary font-bold uppercase tracking-widest text-xs md:text-sm mb-2">Avis clients</h2>
+                    <h3 class="text-3xl md:text-5xl font-bold text-primary italic uppercase">Ils nous font confiance</h3>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="scrollSlider('testimonials-slider', 'left')" class="w-12 h-12 border border-gray-200 flex items-center justify-center hover:bg-secondary hover:text-white transition bg-white shadow-sm"><i class="fas fa-chevron-left"></i></button>
+                    <button onclick="scrollSlider('testimonials-slider', 'right')" class="w-12 h-12 border border-gray-200 flex items-center justify-center hover:bg-secondary hover:text-white transition bg-white shadow-sm"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div id="testimonials-slider" class="slider-container no-scrollbar">
+                <!-- Témoignage 1 -->
+                <div class="slider-card p-8 bg-gray-50 border border-transparent hover:border-secondary hover:bg-white hover:shadow-2xl transition-all duration-500 flex flex-col justify-between h-auto">
+                    <div>
+                        <div class="flex text-secondary mb-4 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="text-gray-600 italic leading-relaxed text-sm">"Un déménagement sans stress. L'équipe a été très soignée. Merci à <span class="font-obts">OBTS</span> !"</p>
+                    </div>
+                    <div class="mt-8 border-t pt-6">
+                        <p class="font-bold text-primary">Mabiala Mavoungou</p>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest">Particulier</p>
+                    </div>
+                </div>
+                <!-- Témoignage 2 -->
+                <div class="slider-card p-8 bg-gray-50 border border-transparent hover:border-secondary hover:bg-white hover:shadow-2xl transition-all duration-500 flex flex-col justify-between h-auto">
+                    <div>
+                        <div class="flex text-secondary mb-4 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="text-gray-600 italic leading-relaxed text-sm">"Service d'assainissement impeccable pour nos bureaux. Travail propre, rapide et professionnel."</p>
+                    </div>
+                    <div class="mt-8 border-t border-gray-200 pt-6">
+                        <p class="font-bold text-primary">Bérénice Makosso</p>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest">Gérante</p>
+                    </div>
+                </div>
+                <!-- Témoignage 3 -->
+                <div class="slider-card p-8 bg-gray-50 border border-transparent hover:border-secondary hover:bg-white hover:shadow-2xl transition-all duration-500 flex flex-col justify-between h-auto">
+                    <div>
+                        <div class="flex text-secondary mb-4 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="text-gray-600 italic leading-relaxed text-sm">"Une efficacité redoutable pour la vidange de nos fosses septiques. OBTS est un partenaire de confiance."</p>
+                    </div>
+                    <div class="mt-8 border-t border-gray-200 pt-6">
+                        <p class="font-bold text-primary">Jean-Pierre Mouko</p>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest">Particulier</p>
+                    </div>
+                </div>
+                <!-- Témoignage 4 -->
+                <div class="slider-card p-8 bg-gray-50 border border-transparent hover:border-secondary hover:bg-white hover:shadow-2xl transition-all duration-500 flex flex-col justify-between h-auto">
+                    <div>
+                        <div class="flex text-secondary mb-4 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="text-gray-600 italic leading-relaxed text-sm">"La livraison express est vraiment fiable. J'utilise OBTS pour l'achat et le transport de mon gaz."</p>
+                    </div>
+                    <div class="mt-8 border-t border-gray-200 pt-6">
+                        <p class="font-bold text-primary">Sarah Massamba</p>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest">Commerçante</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formulaire de Contact -->
+    <section id="contact" class="py-16 md:py-24 bg-gray-50 reveal text-left">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="bg-primary rounded-none p-8 md:p-12 shadow-2xl relative overflow-hidden text-white border border-white/5">
+                <div class="absolute top-0 right-0 w-80 h-80 bg-secondary opacity-10 rounded-full -mr-40 -mt-40"></div>
+                <h3 class="text-3xl md:text-4xl font-bold text-center mb-10 relative z-10 italic uppercase">Écrire à <span class="font-obts">OBTS</span></h3>
+                <form id="contact-form" class="space-y-6 md:space-y-8 relative z-10">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-4">Votre Nom</label>
+                            <input type="text" name="name" id="nom" required placeholder="Votre nom" class="w-full px-6 py-4 rounded-none border-none outline-none bg-white/5 focus:bg-white/10 transition text-sm">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-4">Email</label>
+                            <input type="email" name="email" id="email" required placeholder="votre@email.com" class="w-full px-6 py-4 rounded-none border-none outline-none bg-white/5 focus:bg-white/10 transition text-sm">
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-4">Téléphone</label>
+                            <input type="tel" name="phone" id="phone" placeholder="Votre numéro" class="w-full px-6 py-4 rounded-none border-none outline-none bg-white/5 focus:bg-white/10 transition text-sm">
+                        </div>
+                        <div class="space-y-2 text-gray-900">
+                            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-4">Besoin Spécifique</label>
+                            <div class="relative">
+                                <select name="service" id="service" required class="w-full px-6 py-4 bg-white border-none outline-none appearance-none cursor-pointer text-sm text-gray-900 font-medium">
+                                    <option value="" disabled selected class="text-gray-400">Veuillez sélectionner</option>
+                                    <optgroup label="Transports">
+                                        <option value="transport">Transport</option>
+                                        <option value="manutention">Manutention</option>
+                                        <option value="livraison">Livraison express</option>
+                                        <option value="construction">Travaux et Bâtiments</option>
+                                    </optgroup>
+                                    <optgroup label="Aménagement/Déménagement">
+                                        <option value="demenagement">Déménagement</option>
+                                        <option value="emballage">Emballage</option>
+                                        <option value="amenagement">Aménagement d'espace</option>
+                                    </optgroup>
+                                    <option value="autre">Autre (précisez dans le message)</option>
+                                </select>
+                                <div class="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500"><i class="fas fa-chevron-down text-xs"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-4">Message</label>
+                        <textarea name="message" id="message" required placeholder="Détails de votre demande..." rows="4" class="w-full px-6 py-4 rounded-none border-none outline-none bg-white/5 focus:bg-white/10 transition text-sm"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                        <button type="button" onclick="sendToWhatsApp()" class="bg-green-500 text-white font-black py-5 rounded-none shadow-xl hover:bg-green-600 transition-all text-xs uppercase tracking-widest flex items-center justify-center">
+                            <i class="fab fa-whatsapp mr-2 text-xl"></i> Envoyer par WhatsApp
+                        </button>
+                        <button type="submit" id="submit-btn" class="bg-secondary text-white font-black py-5 rounded-none shadow-xl hover:brightness-110 transition-all text-xs uppercase tracking-widest flex items-center justify-center">
+                            <i class="fas fa-envelope mr-2 text-xl"></i> Envoyer par Email
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partenaires -->
+    <section class="py-12 md:py-20 bg-white border-y border-gray-100 reveal">
+        <div class="max-w-7xl mx-auto px-4">
+            <h4 class="text-secondary font-black uppercase text-2xl md:text-4xl tracking-widest text-center mb-12 italic">Nos partenaires de confiance</h4>
+            <div class="flex flex-wrap justify-center items-center gap-10 md:gap-24">
+                <div class="flex items-center grayscale opacity-60 hover:opacity-100 hover:grayscale-0 transition duration-500 group">
+                    <img src="image/MUCODEC.png" alt="MUCODEC" class="h-10 md:h-16 w-auto" onerror="this.nextElementSibling.style.display='block';this.style.display='none'">
+                    <span class="text-xl md:text-3xl font-black text-secondary hidden">MUCODEC</span>
+                </div>
+                <div class="flex items-center grayscale opacity-60 hover:opacity-100 hover:grayscale-0 transition duration-500 group">
+                    <img src="image/CEC.png" alt="CEC" class="h-10 md:h-16 w-auto" onerror="this.nextElementSibling.style.display='block';this.style.display='none'">
+                    <span class="text-xl md:text-3xl font-black text-secondary hidden">CEC</span>
+                </div>
+                <div class="flex items-center grayscale opacity-60 hover:opacity-100 hover:grayscale-0 transition duration-500 group">
+                    <img src="image/DANGOTE.png" alt="DANGOTE" class="h-10 md:h-16 w-auto" onerror="this.nextElementSibling.style.display='block';this.style.display='none'">
+                    <span class="text-xl md:text-3xl font-black text-secondary hidden">DANGOTE</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary py-16 text-white border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12 text-left">
+                <div class="space-y-6">
+                    <p class="text-gray-400 text-base italic leading-relaxed">
+                        <span class="font-obts">OBTS</span> un jour, <span class="font-obts">OBTS</span> pour toujours.
+                    </p>
+                    <div class="flex space-x-6 pt-2">
+                        <a href="https://www.facebook.com/OBTScongo" target="_blank" class="text-[#1877F2] hover:scale-110 transition-transform text-2xl"><i class="fab fa-facebook"></i></a>
+                        <a href="https://www.tiktok.com/@user3486106355831" target="_blank" class="text-white hover:scale-110 transition-transform text-2xl"><i class="fab fa-tiktok"></i></a>
+                        <a href="https://wa.me/242066707014" target="_blank" class="text-[#25D366] hover:scale-110 transition-transform text-2xl"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-sm font-black uppercase text-secondary mb-8 tracking-widest">Navigation</h4>
+                    <ul class="space-y-4 text-gray-400 text-sm italic">
+                        <li><a href="#accueil" class="hover:text-white transition-colors">Accueil</a></li>
+                        <li><button onclick="openServiceModal('about')" class="hover:text-white transition-colors">À propos de nous</button></li>
+                        <li><a href="#services" class="hover:text-white transition-colors">Nos Services</a></li>
+                        <li><a href="#galerie" class="hover:text-white transition-colors">Galerie</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-black uppercase text-secondary mb-8 tracking-widest">Prestations</h4>
+                    <ul class="space-y-4 text-gray-400 text-sm italic">
+                        <li><button onclick="openServiceModal('transport')" class="hover:text-white">Transports</button></li>
+                        <li><button onclick="openServiceModal('demenagement')" class="hover:text-white">Déménagement</button></li>
+                        <li><button onclick="openServiceModal('assainissement')" class="hover:text-white">Assainissement</button></li>
+                        <li><button onclick="openServiceModal('livraison')" class="hover:text-white">Livraison Express</button></li>
+                        <li><button onclick="openServiceModal('construction')" class="hover:text-white">Travaux & Bâtiment</button></li>
+                        <li><button onclick="openServiceModal('archivage')" class="hover:text-white">Archivage</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-black uppercase text-secondary mb-8 tracking-widest">Contact direct</h4>
+                    <div class="text-gray-400 text-base leading-relaxed space-y-6">
+                        <div class="text-white font-bold text-lg tracking-tight grid grid-cols-[auto_1fr] gap-x-3 items-start">
+                            <span class="text-secondary text-lg font-black">(+242)</span>
+                            <div class="flex flex-col leading-tight">
+                                <a href="tel:+242066707014" class="hover:text-secondary transition-colors">06 670 70 14</a>
+                                <a href="tel:+242040369595" class="hover:text-secondary transition-colors">04 036 95 95</a>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="text-sm font-black uppercase text-secondary mb-2 tracking-widest">Notre adresse :</h5>
+                            <p class="text-gray-400 italic text-sm">Arrondissement 06 Ngoyo, Route de la frontière, arrêt Tchivoundoulou, Pointe-Noire</p>
+                        </div>
+                        <p class="text-secondary italic text-sm">
+                            <a href="mailto:infos@obts-congo.com" class="hover:underline">infos@obts-congo.com</a>
+                        </p>
+                        <div class="space-y-1 text-sm pt-4 border-t border-white/10">
+                            <h5 class="text-sm font-black uppercase text-secondary mb-2 tracking-widest">Heures d'ouverture :</h5>
+                            <p>Lun-Ven : 07h30 - 17h30</p>
+                            <p>Samedi : 07h30 - 14h30</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COPYRIGHT ET DÉVELOPPEUR -->
+            <div class="mt-12 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500 uppercase tracking-[0.15em]">
+                <p class="mb-6 md:mb-0">&copy; 2026 <span class="font-obts">OBTS</span>. Tous droits réservés.</p>
+                <div class="flex items-center gap-6 mb-6 md:mb-0 lowercase tracking-normal text-gray-400 italic">
+                    <span class="capitalize text-base">Développé par</span>
+                    <a href="https://wa.link/61ao9y" target="_blank" class="hover:scale-110 transition-transform duration-300">
+                        <img src="image/logo vendeurs+boost.jpeg" alt="Logo Vendeurs Boost" class="h-16 md:h-28 w-auto object-contain" onerror="this.src='https://via.placeholder.com/200x80?text=Vendeurs+Boost'">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Service Modal -->
+    <div id="service-modal" class="modal-base fixed inset-0 z-[200] flex items-center justify-center p-4 bg-primary/60 backdrop-blur-sm">
+        <div class="modal-content-base bg-white w-full max-w-lg overflow-hidden shadow-2xl relative">
+            <div class="bg-gray-50 p-6 border-b border-gray-100 flex justify-between items-center">
+                <div class="w-12 h-12 bg-white flex items-center justify-center shadow-lg text-secondary text-xl"><i class="fas fa-info-circle"></i></div>
+                <button onclick="closeServiceModal()" class="w-10 h-10 bg-white border border-gray-100 flex items-center justify-center text-gray-400 hover:text-primary transition shadow-sm"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-8 space-y-4 overflow-y-auto custom-modal-scrollbar" style="max-height: 60vh;">
+                <img id="modal-image" src="" alt="Service" class="w-full h-48 object-cover mb-4">
+                <h4 id="modal-title" class="text-2xl font-bold text-primary uppercase italic">Titre</h4>
+                <div class="w-12 h-1 bg-secondary rounded-none mb-6"></div>
+                <div id="modal-description" class="text-gray-600 leading-relaxed text-sm text-left"></div>
+            </div>
+            <div class="p-6 bg-gray-50 flex justify-end"><button onclick="closeServiceModal()" class="px-8 py-3 bg-primary text-white font-bold text-xs uppercase tracking-widest">Fermer</button></div>
+        </div>
+    </div>
+
+    <!-- Gallery Modal -->
+    <div id="gallery-modal" class="modal-base fixed inset-0 z-[300] flex items-center justify-center p-2 md:p-10 bg-primary/95 backdrop-blur-md">
+        <div class="absolute top-5 right-5 z-[310]">
+            <button onclick="closeGallery()" class="text-white text-3xl hover:text-secondary"><i class="fas fa-times"></i></button>
+        </div>
+        <button onclick="prevImg()" class="absolute left-4 md:left-10 text-white text-4xl hover:text-secondary z-[310]"><i class="fas fa-chevron-left"></i></button>
+        <button onclick="nextImg()" class="absolute right-4 md:right-10 text-white text-4xl hover:text-secondary z-[310]"><i class="fas fa-chevron-right"></i></button>
+        
+        <div class="modal-content-base w-full h-full flex flex-col items-center justify-center p-4">
+            <img id="gallery-modal-img" src="" class="max-w-full max-h-[70vh] object-contain shadow-2xl border-4 border-white/10 transition-opacity duration-300" alt="Réalisation OBTS">
+            <p id="gallery-counter" class="text-white font-bold mt-6 tracking-widest text-sm bg-white/10 px-4 py-2 rounded-full">1 / 37</p>
+        </div>
+    </div>
+
+    <script>
+        const serviceData = {
+            about: {
+                title: "À propos de <span class='font-obts'>OBTS</span>",
+                image: "image/logo.png",
+                description: `<p class='mb-4'>Fondée en 2010, <strong><span class='font-obts'>OBTS</span></strong> est une entreprise spécialisée dans les services de transports,de déménagement, de l'aménagement, d’assainissement,de l'archivage et de construction et Bâtiments. Depuis plus de dix ans, nous accompagnons entreprises et particuliers en proposant des solutions fiables, sécurisées et adaptées aux besoins réels du terrain.</p><h5 class='font-bold text-primary mb-2 uppercase text-xs tracking-wider'>Nos services principaux :</h5><ul class='space-y-3 mb-4'><li><strong>Transport :</strong> <span class='font-obts'>OBTS</span> assure l’acheminement sécurisé de vos marchandises, colis ou équipements, en ville comme entre différentes localités.</li><li><strong>Déménagement & Aménagement:</strong> Nous vous accompagnons dans tous vos projets, du déplacement des biens à leur installation complète dans votre nouvel espace.</li><li><strong>Assainissement :</strong> Interventions efficaces pour le nettoyage, l’évacuation des déchets, le débouchage et la vidange de fosses septiques et puisards.</li><li><strong>Livraison Express :</strong> Service fiable et rapide pour colis, documents, achat de gaz ou courses en supermarché.</li><li><strong>Travaux et bâtiments :</strong> Réalisation de projets, petits travaux et réhabilitation avec professionnalisme et rigueur.</li><li><strong>Archivage :</strong> Tri, classement, numérisation et stockage sécurisé de vos documents physiques et numériques.</li></ul><h5 class='font-bold text-primary mb-2 uppercase text-xs tracking-wider'>Notre engagement</h5><p class='mb-4'>Depuis 2010, notre priorité reste la satisfaction de nos clients, la sécurité de leurs biens et la qualité de nos services.</p><p class='font-bold text-secondary italic'>👉 OBTS un jour, OBTS pour toujours.</p>`
+            },
+            // MODIFICATION DES DONNÉES TRANSPORT (LISTE MODALE)
+            transport: {
+                title: "Transports", image: "image/transport.jpeg",
+                description: `<p class='mb-2'><span class='font-obts'>OBTS</span> propose un service de transport fiable, rapide et adapté aux réalités du terrain. Nous assurons l’acheminement sécurisé de vos marchandises, colis ou équipements :</p><ul class='list-disc pl-6 space-y-2 mb-4 font-bold text-primary'><li>Transport spécialisé (convoi exceptionnel)</li><li>Transport des produits pétroliers</li><li>Levage</li></ul><p>Que vous soyez une entreprise ou un particulier, nous mettons à votre disposition des livraisons adaptées : enlèvement,livraison, transport de colis et transport d’objets volumineux.</p>`
+            },
+            demenagement: {
+                title: "Déménagement & Aménagement", image: "image/amenagement2.jpeg",
+                description: `<span class='font-obts'>OBTS</span> vous accompagne dans tous vos projets de déménagement et d’aménagement, avec un service organisé, sécurisé et sans stress. Nous prenons en charge le déplacement de vos biens (mobilier, équipements, effets personnels), ainsi que l’installation dans votre nouvel espace. De l’emballage au transport, jusqu’à la mise en place, chaque étape est maîtrisée. Que vous soyez une entreprise ou un particulier, nous vous proposons des solutions adaptées : déménagement local ou interurbain, manutention d’objets lourds, réorganisation d’espaces.`
+            },
+            assainissement: {
+                title: "Assainissement", image: "image/image34.jpeg",
+                description: `<span class='font-obts'>OBTS</span> propose des solutions efficaces d’assainissement pour garantir des espaces propres, sains et sécurisés. Nous intervenons dans le nettoyage, la collecte et l’évacuation des déchets, débarrassage complet, le débouchage, la vidange des fosses septique et puisards ainsi que l’entretien des zones insalubres, aussi bien pour les entreprises que pour les particuliers. Grâce à une organisation rigoureuse et des méthodes adaptées, nous assurons des interventions rapides et efficaces, même dans des conditions difficiles.`
+            },
+            livraison: {
+                title: "Livraison Express", image: "image/livreur.png",
+                description: `<span class='font-obts'>OBTS</span> assure un service de livraison express rapide, fiable et sécurisé pour tous vos envois urgents. Nous prenons en charge vos colis, documents, achat de gaz de cuisine, vos courses ; vous pouvez contacter <span class='font-obts'>OBTS</span> pour la récupération de vos colis après achats ; avec une priorité absolue, garantissant une livraison dans les plus brefs délais, en toute sécurité. Disponible pour les entreprises comme pour les particuliers, notre service s’adapte à vos urgences avec réactivité et efficacité.`
+            },
+            construction: {
+                title: "Travaux & Bâtiment", image: "image/Travail sur site en construction.png",
+                description: `<p class='mb-4'>OBTS met son expertise au service de vos projets de construction avec rigueur, précision et sens du détail. Notre objectif est de vous offrir des réalisations fiables, durables et parfaitement conformes aux normes en vigueur.</p><p class='mb-4'>Nous intervenons sur une large variété de travaux, allant de la construction de bâtiments à la rénovation, en passant par l’aménagement d’espaces. Chaque projet est exécuté dans le respect des délais fixés et du budget défini.</p><p class='mb-4'>Que vous soyez un particulier ou une entreprise, nous vous accompagnons à chaque étape, de la conception à la finalisation, en vous proposant des solutions sur mesure adaptées à vos besoins.</p><h5 class='font-bold text-primary mb-2 uppercase text-xs tracking-wider'>Nos domaines d’intervention :</h5><ul class='list-disc pl-5 space-y-1 mb-4'><li>Construction de bâtiments</li><li>Électricité</li><li>Plomberie</li><li>Carrelage</li><li>Peinture</li><li>Froid et climatisation</li><li>Menuiserie aluminium</li><li>Construction métallique</li></ul><h5 class='font-bold text-primary mb-2 uppercase text-xs tracking-wider'>Systèmes de sécurité :</h5><ul class='list-disc pl-5 space-y-1'><li>Installation de caméras de surveillance</li><li>Mise en place de clôtures électrique</li></ul>`
+            },
+            archivage: {
+                title: "Archivage", image: "image/archivage.jpeg",
+                description: `<span class='font-obts'>OBTS</span> propose des solutions d’archivage pour la gestion, le classement et la sécurisation de vos documents physiques et numériques avec accès rapide.`
+            }
+        };
+
+        function notify(message, type = 'success') {
+            const toast = document.getElementById('custom-toast');
+            const icon = document.getElementById('toast-icon');
+            const msgSpan = document.getElementById('toast-message');
+            toast.className = `fixed top-10 left-1/2 -translate-x-1/2 z-[1000] px-8 py-4 rounded-none shadow-2xl transition-all duration-500 text-white font-bold text-sm text-center flex items-center gap-3 transform`;
+            if(type === 'success') { toast.classList.add('bg-green-600'); icon.className = 'fas fa-check-circle'; }
+            else { toast.classList.add('bg-red-600'); icon.className = 'fas fa-exclamation-triangle'; }
+            msgSpan.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        const contactForm = document.getElementById('contact-form');
+        if(contactForm) {
+            contactForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('submit-btn');
+                const originalText = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Envoi...';
+                const formData = new FormData(contactForm);
+                const object = Object.fromEntries(formData);
+                try {
+                    const response = await fetch('contact.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(object)
+                    });
+                    const result = await response.json();
+                    if (response.ok && result.status === 'success') { 
+                        notify(result.message || "Message envoyé avec succès !"); 
+                        contactForm.reset(); 
+                    } else { 
+                        notify(result.message || "Erreur lors de l'envoi.", 'error'); 
+                    }
+                } catch (error) { notify("Erreur réseau.", 'error'); }
+                finally { btn.disabled = false; btn.innerHTML = originalText; }
+            });
+        }
+
+        const galleryImages = [];
+        for(let i=1; i<=37; i++) galleryImages.push(`image/image${i}.jpeg`);
+        let currentIdx = 0;
+
+        function openGallery(idx) { currentIdx = idx; updateGallery(); document.getElementById('gallery-modal').classList.add('active'); document.body.style.overflow = 'hidden'; }
+        function closeGallery() { document.getElementById('gallery-modal').classList.remove('active'); document.body.style.overflow = ''; }
+        function nextImg() { currentIdx = (currentIdx + 1) % galleryImages.length; updateGallery(); }
+        function prevImg() { currentIdx = (currentIdx - 1 + galleryImages.length) % galleryImages.length; updateGallery(); }
+        function updateGallery() { 
+            const img = document.getElementById('gallery-modal-img');
+            img.style.opacity = '0';
+            setTimeout(() => {
+                img.src = galleryImages[currentIdx];
+                document.getElementById('gallery-counter').innerText = `${currentIdx + 1} / ${galleryImages.length}`;
+                img.style.opacity = '1';
+            }, 100);
+        }
+
+        function openServiceModal(key) {
+            const data = serviceData[key];
+            if (!data) return;
+            document.getElementById('modal-title').innerHTML = data.title;
+            document.getElementById('modal-description').innerHTML = data.description;
+            document.getElementById('modal-image').src = data.image;
+            document.getElementById('service-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeServiceModal() { document.getElementById('service-modal').classList.remove('active'); document.body.style.overflow = ''; }
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        document.getElementById('mobile-menu-button').addEventListener('click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-nav-link').forEach(l => l.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden')));
+
+        window.scrollSlider = (id, dir) => { document.getElementById(id).scrollBy({ left: dir === 'left' ? -350 : 350, behavior: 'smooth' }); };
+        
+        function sendToWhatsApp() {
+            const nom = document.getElementById('nom').value;
+            const service = document.getElementById('service').value;
+            const msg = document.getElementById('message').value;
+            if(!nom || !service || !msg) { notify("Veuillez remplir les champs obligatoires.", 'error'); return; }
+            let text = `*OBTS : NOUVELLE DEMANDE*\n*Nom :* ${nom}\n*Besoin :* ${service}\n*Message :* ${msg}`;
+            window.open(`https://wa.me/242066707014?text=${encodeURIComponent(text)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
